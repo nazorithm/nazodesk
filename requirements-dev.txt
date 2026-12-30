@@ -1,0 +1,27 @@
+# Development, Testing, Code Quality & Packaging Dependencies — Nazodesk (Nazorithm)
+# Install full development environment:
+#   python -m pip install -r requirements-dev.txt
+# Or using pyproject.toml extras:
+#   python -m pip install -e ".[dev,packaging]"
+
+-r requirements.txt
+
+# Testing & Coverage
+pytest>=8.3,<10
+pytest-qt>=4.4,<5
+coverage>=7.6,<8
+
+# Code Quality & Static Analysis
+ruff>=0.9,<1
+mypy>=1.14,<3
+
+# Runtime Monitoring / Benchmarks
+psutil>=6.0,<8
+
+# Python Package Build & Distribution
+build>=1.2,<2
+twine>=6.0,<7
+
+# Desktop Executable Packaging
+pyinstaller>=6.10,<7
+Nuitka>=2.5,<5
