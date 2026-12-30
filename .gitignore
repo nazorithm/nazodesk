@@ -24,10 +24,11 @@ ENV/
 env/
 .virtualenv/
 
-# Environment files containing secrets (keep .env.example tracked)
+# Environment files containing secrets (keep .env.example templates tracked)
 .env
 .env.*
 !.env.example
+!framework/.env.example
 
 # Local databases & SQLite sidecar files
 *.db
@@ -38,16 +39,22 @@ env/
 *.sqlite3
 database/*.db
 database/*.sqlite*
+framework/database/*.db
+framework/database/*.sqlite*
 
-# Logs (keep logs/.gitkeep tracked)
+# Logs (keep .gitkeep placeholders tracked)
 logs/*
 !logs/.gitkeep
+framework/logs/*
+!framework/logs/.gitkeep
 *.log
 *.log.*
 
-# Backup files (keep backups/.gitkeep tracked)
+# Backup files (keep .gitkeep placeholders tracked)
 backups/*
 !backups/.gitkeep
+framework/backups/*
+!framework/backups/.gitkeep
 *.bak
 *.backup
 

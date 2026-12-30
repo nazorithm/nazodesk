@@ -15,6 +15,7 @@ from nazodesk.core.exceptions import ValidationError
 from nazodesk.modules.example import Note, NoteRepository, NoteService
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+FRAMEWORK_DIR = PROJECT_ROOT / "framework"
 
 
 @pytest.mark.integration
@@ -33,13 +34,47 @@ def test_sqlite_and_sqlalchemy_connectivity(db_manager: DatabaseManager) -> None
 
 @pytest.mark.integration
 def test_alembic_configuration_is_valid() -> None:
-    alembic_ini = PROJECT_ROOT / "alembic.ini"
+    alembic_ini = FRAMEWORK_DIR / "alembic.ini"
     assert alembic_ini.is_file()
 
     cfg = Config(str(alembic_ini))
     script_dir = ScriptDirectory.from_config(cfg)
-    assert Path(script_dir.dir).resolve() == (PROJECT_ROOT / "database" / "migrations").resolve()
+    assert Path(script_dir.dir).resolve() == (FRAMEWORK_DIR / "database" / "migrations").resolve()
     assert script_dir.get_heads() == []
+
+
+@pytest.mark.integration
+def test_framework_directory_is_clean_and_extractable() -> None:
+    """Verify framework/ contains runtime starter files and excludes repo-maintenance artifacts."""
+    required_paths = [
+        FRAMEWORK_DIR / "nazodesk" / "__init__.py",
+        FRAMEWORK_DIR / "nazodesk" / "ui" / "styles" / "light_theme.qss",
+        FRAMEWORK_DIR / "database" / "migrations" / "env.py",
+        FRAMEWORK_DIR / "resources",
+        FRAMEWORK_DIR / "plugins",
+        FRAMEWORK_DIR / "backups",
+        FRAMEWORK_DIR / "logs",
+        FRAMEWORK_DIR / "alembic.ini",
+        FRAMEWORK_DIR / "main.py",
+        FRAMEWORK_DIR / ".env.example",
+        FRAMEWORK_DIR / "requirements.txt",
+    ]
+    for path in required_paths:
+        assert path.exists(), f"Expected extractable framework path missing: {path}"
+
+    forbidden_top_level = {
+        ".github",
+        ".venv",
+        "tests",
+        "scripts",
+        "docs",
+        "pyproject.toml",
+        "requirements-dev.txt",
+        "CONTRIBUTING.md",
+        "CHANGELOG.md",
+    }
+    present_top_level = {entry.name for entry in FRAMEWORK_DIR.iterdir()}
+    assert forbidden_top_level.isdisjoint(present_top_level)
 
 
 @pytest.mark.integration

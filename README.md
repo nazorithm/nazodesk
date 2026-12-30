@@ -37,33 +37,48 @@ Built on **PySide6 (Qt 6)**, **SQLAlchemy 2.x**, **Alembic**, and **Pydantic Set
 
 ## Project Architecture
 
-```text
-nazodesk/                      # Installable Python framework package
-├── _version.py                # Single source of truth for package version
-├── __init__.py                # Public framework API exports
-├── __main__.py                # `python -m nazodesk` entry point
-├── cli.py                     # `nazodesk` command-line launcher
-├── config/                    # Constants and typed pydantic-settings configuration
-├── core/                      # Application bootstrap, DB manager, logging, security, exceptions
-├── models/                    # Declarative Base and reusable ORM mixins (IDMixin, TimestampMixin)
-├── repositories/              # Generic BaseRepository[T] CRUD abstraction
-├── services/                  # UI-independent BaseService layer
-├── controllers/               # Presentation BaseController layer
-├── workers/                   # Qt background worker utilities (FunctionWorker, WorkerManager)
-├── plugins/                   # BaseModule / BasePlugin contract & PluginManager discovery
-├── modules/
-│   └── example/               # Reference ExampleNotesModule (Model -> Repo -> Service -> Widget)
-├── ui/
-│   ├── windows/               # Generic MainWindow shell & RuntimeStatus DTO
-│   ├── widgets/               # Reusable Qt widgets (InfoCard)
-│   ├── dialogs/               # Standard dialogs (About)
-│   └── styles/                # Packaged QSS themes (light_theme.qss)
-└── utils/                     # Package resource and directory helpers
+See [docs/architecture.md](docs/architecture.md) for the full architecture and future CLI extraction design.
 
-database/migrations/           # Alembic migration environment (SQLite batch mode enabled)
-scripts/                       # Environment verification and UI benchmark utilities
-tests/                         # Unit, integration, and pytest-qt UI test suites
-main.py                        # Convenience launcher for source checkouts
+```text
+nazodesk/                          # GitHub repository root
+├── .github/                       # GitHub Actions CI, issue & PR templates
+├── framework/                     # Extractable framework & starter layout (for future `nazodesk create .`)
+│   ├── nazodesk/                  # Installable Python framework package
+│   │   ├── _version.py            # Single source of truth for package version
+│   │   ├── __init__.py            # Public framework API exports
+│   │   ├── __main__.py            # `python -m nazodesk` entry point
+│   │   ├── cli.py                 # `nazodesk` command-line launcher
+│   │   ├── config/                # Constants and typed pydantic-settings configuration
+│   │   ├── core/                  # App bootstrap, DB manager, logging, security, exceptions
+│   │   ├── models/                # Declarative Base and reusable ORM mixins
+│   │   ├── repositories/          # Generic BaseRepository[T] CRUD abstraction
+│   │   ├── services/              # UI-independent BaseService layer
+│   │   ├── controllers/           # Presentation BaseController layer
+│   │   ├── workers/               # Qt background worker utilities
+│   │   ├── plugins/               # BaseModule / BasePlugin contract & PluginManager
+│   │   ├── modules/
+│   │   │   └── example/           # Reference ExampleNotesModule (Model -> Repo -> Service -> Widget)
+│   │   ├── ui/
+│   │   │   ├── windows/           # Generic MainWindow shell & RuntimeStatus DTO
+│   │   │   ├── widgets/           # Reusable Qt widgets (InfoCard)
+│   │   │   ├── dialogs/           # Standard dialogs (About)
+│   │   │   └── styles/            # Packaged QSS themes (light_theme.qss)
+│   │   └── utils/                 # Package resource and directory helpers
+│   ├── database/migrations/       # Portable Alembic migration environment (SQLite batch mode)
+│   ├── resources/                 # Application asset directories (fonts, icons, images)
+│   ├── plugins/                   # Drop-in user plugins directory
+│   ├── backups/                   # Runtime backups directory
+│   ├── logs/                      # Runtime logs directory
+│   ├── alembic.ini                # Portable Alembic configuration
+│   ├── main.py                    # Application launcher
+│   ├── .env.example               # Environment configuration template
+│   └── requirements.txt           # Core runtime dependencies
+├── docs/                          # Development & architecture documentation
+├── scripts/                       # Environment verification and UI benchmark utilities
+├── tests/                         # Unit, integration, and pytest-qt UI test suites
+├── pyproject.toml                 # Packaging, Ruff, mypy, pytest & coverage config
+├── requirements.txt               # Delegates to framework/requirements.txt
+└── requirements-dev.txt           # Development, testing & packaging dependencies
 ```
 
 ---
@@ -102,7 +117,7 @@ python -m pip install --upgrade pip
 python -m pip install -e ".[dev]"
 
 # Optional: copy environment configuration template
-Copy-Item .env.example .env
+Copy-Item framework\.env.example .env
 ```
 
 ### Launch the Reference Application
@@ -115,7 +130,7 @@ nazodesk
 python -m nazodesk
 
 # Or from a source checkout
-python main.py
+python framework/main.py
 ```
 
 Pass `--no-example` to launch the empty framework shell without the reference Notes module, or `--no-plugins` to skip automatic plugin discovery.
@@ -191,7 +206,7 @@ Nazodesk loads settings from environment variables (prefixed with `APP_`), an op
 | `APP_PLUGINS_DIR` | `plugins` | Directory scanned for drop-in Python plugins |
 | `APP_CUSTOM_STYLESHEET_PATH` | *(empty)* | Optional path to a custom `.qss` stylesheet |
 
-See [.env.example](.env.example) for a full template.
+See [framework/.env.example](framework/.env.example) for a full template.
 
 ---
 
@@ -226,9 +241,15 @@ class StudentService(BaseService):
 
 ### Alembic Schema Migrations
 
-Import your ORM models inside `database/migrations/env.py` (or a central models package imported there), then run standard Alembic commands:
+Import your ORM models inside `framework/database/migrations/env.py` (or `database/migrations/env.py` in an extracted project), then run standard Alembic commands:
 
 ```powershell
+# From the repository root:
+alembic -c framework/alembic.ini revision --autogenerate -m "create initial tables"
+alembic -c framework/alembic.ini upgrade head
+alembic -c framework/alembic.ini current
+
+# Inside framework/ or an extracted user project:
 alembic revision --autogenerate -m "create initial tables"
 alembic upgrade head
 alembic current
@@ -238,7 +259,7 @@ alembic current
 
 ## Creating Custom Modules
 
-Every domain feature follows a clean, self-contained structure (see `nazodesk/modules/example/` for the complete working reference):
+Every domain feature follows a clean, self-contained structure (see `framework/nazodesk/modules/example/` for the complete working reference):
 
 ```text
 my_module/
@@ -321,7 +342,7 @@ ruff check .
 ruff format --check .
 
 # Static type checking
-mypy nazodesk scripts tests main.py
+mypy framework/nazodesk scripts tests framework/main.py
 
 # Environment verification & UI startup benchmark
 python scripts/check_environment.py
@@ -339,7 +360,7 @@ Install the packaging extra (`pip install "nazodesk[packaging]"`), then bundle y
 ```powershell
 pyinstaller --noconfirm --windowed --name MyDesktopApp `
     --collect-data nazodesk `
-    main.py
+    framework/main.py
 ```
 
 The `--collect-data nazodesk` flag ensures bundled Qt stylesheets (`light_theme.qss`) are included in the frozen application bundle.
@@ -350,7 +371,7 @@ The `--collect-data nazodesk` flag ensures bundled Qt stylesheets (`light_theme.
 python -m nuitka --standalone --enable-plugin=pyside6 `
     --include-package-data=nazodesk `
     --output-dir=dist `
-    main.py
+    framework/main.py
 ```
 
 ---

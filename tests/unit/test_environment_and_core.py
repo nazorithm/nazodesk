@@ -76,6 +76,7 @@ def test_settings_defaults_and_relative_paths(tmp_path: Path) -> None:
     assert cfg.database_path == (tmp_path / "database" / "nazodesk.db").resolve()
     assert cfg.log_dir == (tmp_path / "logs").resolve()
     assert cfg.backup_dir == (tmp_path / "backups").resolve()
+    assert cfg.resources_dir == (tmp_path / "resources").resolve()
     assert cfg.plugins_dir == (tmp_path / "plugins").resolve()
     assert cfg.resolved_database_url.startswith("sqlite:///")
 

@@ -14,8 +14,9 @@ from collections.abc import Callable
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
+FRAMEWORK_DIR = PROJECT_ROOT / "framework"
+if str(FRAMEWORK_DIR) not in sys.path:
+    sys.path.insert(0, str(FRAMEWORK_DIR))
 
 CORE_MODULES: list[tuple[str, str]] = [
     ("PySide6", "PySide6"),
@@ -166,7 +167,7 @@ def _check_alembic() -> str:
     from alembic.config import Config
     from alembic.script import ScriptDirectory
 
-    alembic_ini = PROJECT_ROOT / "alembic.ini"
+    alembic_ini = FRAMEWORK_DIR / "alembic.ini"
     if not alembic_ini.is_file():
         raise RuntimeError(f"Missing {alembic_ini}")
     cfg = Config(str(alembic_ini))

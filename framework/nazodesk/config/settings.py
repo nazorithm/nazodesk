@@ -56,8 +56,9 @@ class Settings(BaseSettings):
     log_max_bytes: int = Field(default=5 * 1024 * 1024, ge=1024)
     log_backup_count: int = Field(default=5, ge=1)
 
-    # Storage, Backups & Plugins
+    # Storage, Resources, Backups & Plugins
     backup_dir: Path = Field(default=Path("backups"))
+    resources_dir: Path = Field(default=Path("resources"))
     plugins_dir: Path = Field(default=Path(DEFAULT_PLUGINS_DIRNAME))
 
     # Security
@@ -81,7 +82,7 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def _resolve_relative_paths(self) -> Settings:
         self.base_dir = self.base_dir.resolve()
-        for attr in ("database_path", "log_dir", "backup_dir", "plugins_dir"):
+        for attr in ("database_path", "log_dir", "backup_dir", "resources_dir", "plugins_dir"):
             path_value: Path = getattr(self, attr)
             if not path_value.is_absolute():
                 setattr(self, attr, (self.base_dir / path_value).resolve())

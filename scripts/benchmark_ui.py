@@ -4,15 +4,18 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import sys
+import tempfile
 import time
 from pathlib import Path
 
 import psutil
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
+FRAMEWORK_DIR = PROJECT_ROOT / "framework"
+if str(FRAMEWORK_DIR) not in sys.path:
+    sys.path.insert(0, str(FRAMEWORK_DIR))
 
 
 def run_benchmark(*, offscreen: bool, iterations: int, with_example: bool) -> None:
@@ -28,29 +31,34 @@ def run_benchmark(*, offscreen: bool, iterations: int, with_example: bool) -> No
     from nazodesk.core.application import create_application, create_main_window
     from nazodesk.modules.example import ExampleNotesModule
 
-    settings = Settings(
-        environment="testing",
-        database_url="sqlite:///:memory:",
-        log_level="WARNING",
-    )
-    modules = [ExampleNotesModule()] if with_example else []
-    qt_app, context = create_application([], settings=settings, modules=modules)
-    t_app_ms = (time.perf_counter() - t0) * 1000.0
+    bench_dir = Path(tempfile.mkdtemp(prefix="nazodesk-bench-"))
+    try:
+        settings = Settings(
+            base_dir=bench_dir,
+            environment="testing",
+            database_url="sqlite:///:memory:",
+            log_level="WARNING",
+        )
+        modules = [ExampleNotesModule()] if with_example else []
+        qt_app, context = create_application([], settings=settings, modules=modules)
+        t_app_ms = (time.perf_counter() - t0) * 1000.0
 
-    window_times_ms: list[float] = []
-    for _ in range(iterations):
-        start = time.perf_counter()
-        window = create_main_window(context)
-        window.show()
-        qt_app.processEvents()
-        elapsed_ms = (time.perf_counter() - start) * 1000.0
-        window_times_ms.append(elapsed_ms)
-        window.close()
-        window.deleteLater()
-        qt_app.processEvents()
+        window_times_ms: list[float] = []
+        for _ in range(iterations):
+            start = time.perf_counter()
+            window = create_main_window(context)
+            window.show()
+            qt_app.processEvents()
+            elapsed_ms = (time.perf_counter() - start) * 1000.0
+            window_times_ms.append(elapsed_ms)
+            window.close()
+            window.deleteLater()
+            qt_app.processEvents()
 
-    rss_after_mb = process.memory_info().rss / (1024 * 1024)
-    context.shutdown()
+        rss_after_mb = process.memory_info().rss / (1024 * 1024)
+        context.shutdown()
+    finally:
+        shutil.rmtree(bench_dir, ignore_errors=True)
 
     avg_window_ms = sum(window_times_ms) / len(window_times_ms)
     print("Nazodesk (Nazorithm) — UI Benchmark")

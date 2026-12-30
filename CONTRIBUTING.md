@@ -48,7 +48,7 @@ ruff check .
 ruff format --check .
 
 # 2. Static type checking
-mypy nazodesk scripts tests main.py
+mypy framework/nazodesk scripts tests framework/main.py
 
 # 3. Automated test suite with coverage
 coverage run -m pytest

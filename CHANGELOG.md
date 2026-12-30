@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reusable architectural base classes: `IDMixin`, `TimestampMixin`, `BaseRepository`, `BaseService`, `BaseController`, and Qt background worker primitives (`FunctionWorker`, `WorkerSignals`, `WorkerManager`).
 - Core infrastructure: `ApplicationContext`, `DatabaseManager` (SQLAlchemy 2.x + SQLite WAL & foreign keys + Alembic batch migrations), typed `Settings` (`pydantic-settings`), rotating file/console logging, and security utilities (Argon2id, Fernet, OS keyring).
 - CLI entry point (`nazodesk` / `python -m nazodesk`) and convenience launcher (`main.py`).
+- Reorganized extractable runtime framework files into `framework/` cleanly separated from repository maintenance files (`.github/`, `docs/`, `scripts/`, `tests/`) to prepare for future GitHub-based CLI scaffolding.
+- Added GitHub Actions CI workflow, issue/PR templates (`.github/`), and architecture documentation (`docs/architecture.md`).
 - Automated unit, integration, and `pytest-qt` UI test suites.
 
 ### Changed
